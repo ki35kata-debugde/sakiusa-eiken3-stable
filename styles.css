@@ -34,7 +34,7 @@ button { cursor: pointer; }
 .hero h1 { margin: 0; font-size: clamp(1.9rem, 6vw, 3.25rem); line-height: 1.1; }
 .hero > p:last-child { color: var(--muted); margin: 12px 0 0; }
 
-.dashboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+.dashboard { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
 .dashboard div { background: rgba(255,255,255,.82); border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: 0 7px 20px rgba(80,50,66,.06); }
 .dashboard strong { display: block; font-size: 1.55rem; }
 .dashboard span { color: var(--muted); font-size: .82rem; }
@@ -125,4 +125,5 @@ textarea:focus { outline: 3px solid #f8d5de; border-color: var(--pink); }
   .self-rating { flex-direction: column; }
   .hint-zone { grid-template-columns: 78px 1fr; }
   .rabbit-hint img { width: 68px; height: 68px; }
+  .dashboard { grid-template-columns: repeat(2, 1fr); }
 }

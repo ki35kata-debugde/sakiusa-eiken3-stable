@@ -103,8 +103,9 @@ const today = new Date();
 const automaticDay = ((Math.floor((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - startDate) / 86400000) % 10) + 10) % 10;
 let selectedDay = automaticDay;
 let activities = problemDays[selectedDay];
-const defaultState = { answered: 0, correct: 0, reviewIds: [], history: [], sessions: 0, lastStudied: null };
+const defaultState = { answered: 0, correct: 0, reviewIds: [], history: [], sessions: 0, lastStudied: null, rankScore: 0 };
 let study = loadState();
+study.rankScore = Math.max(-10, Math.min(9, Number(study.rankScore) || 0));
 study.reviewIds = study.reviewIds.filter(id => findActivity(id));
 let current = 0;
 let selectedChoice = null;
@@ -123,7 +124,8 @@ const els = {
   hintButton: $("hintButton"), hintText: $("hintText"), feedback: $("feedback"),
   submitButton: $("submitButton"), nextButton: $("nextButton"), reviewList: $("reviewList"),
   recordSummary: $("recordSummary"), answeredCount: $("answeredCount"), correctCount: $("correctCount"), reviewCount: $("reviewCount"),
-  rabbitSpeech: $("rabbitSpeech"), rabbitImage: $("rabbitImage"), daySelect: $("daySelect"), problemEditor: $("problemEditor"), adminMessage: $("adminMessage")
+  rabbitSpeech: $("rabbitSpeech"), rabbitImage: $("rabbitImage"), rankName: $("rankName"), rankScore: $("rankScore"),
+  dashboardRankName: $("dashboardRankName"), daySelect: $("daySelect"), problemEditor: $("problemEditor"), adminMessage: $("adminMessage")
 };
 
 function loadProblemDays() {
@@ -148,6 +150,18 @@ function latestAttemptResults() {
   return [...latestByQuestion.values()];
 }
 function addReview(id) { if (!study.reviewIds.includes(id)) study.reviewIds.push(id); }
+function rankForScore(score = study.rankScore) {
+  return window.SAKIUSA_RANKS.reduce((currentRank, rank) => score >= rank.min ? rank : currentRank, window.SAKIUSA_RANKS[0]);
+}
+function scoreLabel(score) { return score > 0 ? `+${score}` : String(score); }
+function applyRankResult(good) {
+  const oldScore = study.rankScore;
+  const oldRank = rankForScore(oldScore);
+  study.rankScore = Math.max(-10, Math.min(9, oldScore + (good ? 1 : -1)));
+  const newRank = rankForScore(study.rankScore);
+  if (oldRank.name === newRank.name) return null;
+  return { rank: newRank, direction: study.rankScore > oldScore ? "up" : "down" };
+}
 function enableHint() { els.hintButton.disabled = false; els.hintButton.textContent = "ヒントを見る"; }
 function say(text) { els.rabbitSpeech.textContent = text; }
 function revealHint() { els.hintText.hidden = false; enableHint(); setRabbitState("waiting", 2200); restartMascotTimer(); }
@@ -163,7 +177,7 @@ function setRabbitState(state, duration = 0) {
   if (duration) reactionTimer = setTimeout(() => setRabbitState("idle"), duration);
 }
 
-function mascotLines() { return [...window.SAKIUSA_LINES.cheer, ...window.SAKIUSA_LINES.tips, ...window.SAKIUSA_LINES.jokes]; }
+function mascotLines() { return [...window.SAKIUSA_LINES.cheer, ...window.SAKIUSA_LINES.tips, ...window.SAKIUSA_LINES.jokes, ...rankForScore().idle]; }
 function randomLine(group) { return group[Math.floor(Math.random() * group.length)]; }
 function nextMascotLine() {
   const lines = mascotLines();
@@ -240,6 +254,7 @@ function submitAnswer() {
 }
 
 function recordResult(good, q, userAnswer = "") {
+  const rankChange = applyRankResult(good);
   study.answered++;
   if (good) study.correct++; else addReview(q.id);
   study.lastStudied = new Date().toISOString();
@@ -253,10 +268,13 @@ function recordResult(good, q, userAnswer = "") {
     prompt: q.type === "reading" ? `${q.passage}\n\n${q.prompt}` : q.prompt,
     answer: userAnswer || "（自己評価）",
     good,
+    rankScore: study.rankScore,
+    rankName: rankForScore().name,
     explanation: good ? "" : q.explanation
   });
   study.history = study.history.slice(0, 100);
   saveState();
+  if (rankChange) say(rankChange.rank[rankChange.direction]);
   answeredCurrent = true; els.submitButton.hidden = true; els.nextButton.hidden = false;
 }
 
@@ -312,8 +330,8 @@ function submitSelf(q) {
   els.submitButton.hidden = true;
   $("selfGood").addEventListener("click", () => { say(randomLine(window.SAKIUSA_LINES.selfGood)); setRabbitState("complete", 2800); recordResult(true, q, "できた"); els.nextButton.hidden = false; $("selfGood").disabled = true; $("selfRetry").disabled = true; });
   $("selfRetry").addEventListener("click", () => {
-    recordResult(false, q, "もう一度する");
     say("もう一度ゆっくり挑戦するでおじゃ。"); setRabbitState("waiting", 2200);
+    recordResult(false, q, "もう一度する");
     answeredCurrent = false; els.feedback.hidden = true; els.submitButton.hidden = false; els.nextButton.hidden = true;
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
@@ -404,7 +422,8 @@ function renderRecord() {
   const latestCorrect = visibleHistory.filter(item => item.good).length;
   const rate = latestAnswered ? Math.round((latestCorrect / latestAnswered) * 100) : 0;
   const last = study.lastStudied ? new Date(study.lastStudied).toLocaleString("ja-JP") : "まだありません";
-  els.recordSummary.innerHTML = `<div class="record-row"><span>今回の回答</span><strong>${latestAnswered}</strong></div><div class="record-row"><span>今回できた</span><strong>${latestCorrect}</strong></div><div class="record-row"><span>今回の正答率</span><strong>${rate}%</strong></div><div class="record-row"><span>完了したセット</span><strong>${study.sessions}回</strong></div><div class="record-row"><span>最後の学習</span><strong>${last}</strong></div>`;
+  const rank = rankForScore();
+  els.recordSummary.innerHTML = `<div class="record-row"><span>現在の階級</span><strong>${rank.name}（${scoreLabel(study.rankScore)}）</strong></div><div class="record-row"><span>今回の回答</span><strong>${latestAnswered}</strong></div><div class="record-row"><span>今回できた</span><strong>${latestCorrect}</strong></div><div class="record-row"><span>今回の正答率</span><strong>${rate}%</strong></div><div class="record-row"><span>完了したセット</span><strong>${study.sessions}回</strong></div><div class="record-row"><span>最後の学習</span><strong>${last}</strong></div>`;
   $("historyBody").innerHTML = visibleHistory.length ? visibleHistory.map(item => `<tr>
     <td>${new Date(item.at).toLocaleString("ja-JP")}</td><td><details><summary><strong>${item.section}</strong><br>${item.title}</summary><p>${escapeHtml(item.prompt || "")}</p></details></td>
     <td>${escapeHtml(item.answer)}</td>
@@ -418,9 +437,13 @@ function escapeHtml(value) {
 
 function updateDashboard() {
   const latest = latestAttemptResults();
+  const rank = rankForScore();
   els.answeredCount.textContent = latest.length;
   els.correctCount.textContent = latest.filter(item => item.good).length;
   els.reviewCount.textContent = study.reviewIds.length;
+  els.rankScore.textContent = scoreLabel(study.rankScore);
+  els.rankName.textContent = rank.name;
+  els.dashboardRankName.textContent = rank.name;
 }
 document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === tab));
