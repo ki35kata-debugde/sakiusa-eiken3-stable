@@ -115,6 +115,7 @@ let hintTimer = null;
 let mascotTimer = null;
 let mascotIndex = 0;
 let reactionTimer = null;
+let currentRabbitState = "idle";
 let currentAttemptId = createAttemptId();
 
 const $ = id => document.getElementById(id);
@@ -171,15 +172,16 @@ const rabbitImages = {
   wrong: "assets/sakiusa-wrong.gif", complete: "assets/sakiusa-complete.gif"
 };
 function rankedIdleImage(score = study.rankScore) {
-  if (score >= 9) return "assets/sakiusa-idle-himiko.gif";
-  if (score >= 7) return "assets/sakiusa-idle-princess.gif";
-  if (score >= 4) return "assets/sakiusa-idle-strategist.gif";
-  if (score <= -8) return "assets/sakiusa-idle-fallen.gif";
-  if (score <= -2) return "assets/sakiusa-idle-kemari.gif";
+  if (score >= 9) return "assets/sakiusa-idle-himiko.png";
+  if (score >= 7) return "assets/sakiusa-idle-princess.png";
+  if (score >= 4) return "assets/sakiusa-idle-strategist.png";
+  if (score <= -8) return "assets/sakiusa-idle-fallen.png";
+  if (score <= -2) return "assets/sakiusa-idle-kemari.png";
   return rabbitImages.idle;
 }
 function setRabbitState(state, duration = 0) {
   clearTimeout(reactionTimer);
+  currentRabbitState = state;
   const image = state === "idle" ? rankedIdleImage() : rabbitImages[state];
   els.rabbitImage.src = `${image}?state=${state}&rank=${study.rankScore}`;
   els.rabbitImage.alt = `${state}のさきうさ`;
@@ -453,6 +455,7 @@ function updateDashboard() {
   els.rankScore.textContent = scoreLabel(study.rankScore);
   els.rankName.textContent = rank.name;
   els.dashboardRankName.textContent = rank.name;
+  if (currentRabbitState === "idle") setRabbitState("idle");
 }
 document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === tab));
@@ -471,5 +474,13 @@ $("resetProblems").addEventListener("click", resetProblemDays);
 $("exportProblems").addEventListener("click", exportProblemDays);
 $("importProblems").addEventListener("change", event => { if (event.target.files[0]) importProblemDays(event.target.files[0]); });
 $("resetRecord").addEventListener("click", () => { if (confirm("学習記録をすべてリセットしますか？")) { study = { ...defaultState }; saveState(); renderRecord(); } });
+$("resetRank").addEventListener("click", () => {
+  if (!confirm("階級だけを「さきうさ」に戻しますか？ 学習記録はそのまま残ります。")) return;
+  study.rankScore = 0;
+  saveState();
+  setRabbitState("idle");
+  say("普通のさきうさに戻ったでおじゃ。ここからまた始めるでおじゃ！");
+  renderRecord();
+});
 document.addEventListener("click", event => { if (!event.target.closest(".rabbit-hint")) restartMascotTimer(); });
 initDaySelector(); updateDashboard(); renderQuestion(); renderAdmin(); restartMascotTimer();
