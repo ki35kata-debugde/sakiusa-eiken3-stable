@@ -32,7 +32,23 @@
       <button class="tab" data-view="review">間違い復習</button>
       <button class="tab" data-view="record">学習記録</button>
       <button class="tab" data-view="admin">保護者用編集</button>
+      <button id="rabbitStyleButton" class="tab" type="button" aria-expanded="false" aria-controls="rabbitStylePanel">うさぎスタイルを変える</button>
     </nav>
+
+    <section id="rabbitStylePanel" class="rabbit-style-panel" hidden>
+      <div>
+        <h2>うさぎスタイルを変える</h2>
+        <p>学習記録は残したまま、階級の開始位置だけを変更します。</p>
+      </div>
+      <div class="rabbit-style-options">
+        <button id="gekokujoMode" class="style-option" type="button">
+          <strong>下剋上モード</strong><span>石川五右衛門（－10）からスタート</span>
+        </button>
+        <button id="normalMode" class="style-option" type="button">
+          <strong>普通モード</strong><span>普通のさきうさ（0）からスタート</span>
+        </button>
+      </div>
+    </section>
 
     <section id="practiceView" class="view active">
       <div class="progress-row">
@@ -92,7 +108,6 @@
           <thead><tr><th>日時</th><th>問題</th><th>今回の回答</th><th>結果</th><th>間違いの解説</th></tr></thead>
           <tbody id="historyBody"></tbody>
         </table></div>
-        <button id="resetRank" class="ghost-button">普通のうさに戻る</button>
         <button id="resetRecord" class="ghost-button danger">記録をリセット</button>
       </article>
     </section>
@@ -114,7 +129,7 @@
   </main>
   <script src="content.js"></script>
   <script src="mascot.js"></script>
-  <script src="ranks.js"></script>
-  <script src="app.js?v=20260705-3"></script>
+  <script src="ranks.js?v=20260705-4"></script>
+  <script src="app.js?v=20260705-4"></script>
 </body>
 </html>

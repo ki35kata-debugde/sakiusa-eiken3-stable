@@ -46,6 +46,14 @@ button { cursor: pointer; }
 #dailyBadge { padding: 6px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: .78rem; font-weight: 800; }
 .tab { border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 999px; padding: 10px 16px; white-space: nowrap; }
 .tab.active { color: #fff; border-color: var(--pink-dark); background: var(--pink-dark); }
+.rabbit-style-panel { display: grid; gap: 14px; margin: -4px 0 18px; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: 0 12px 32px rgba(81, 50, 68, .1); }
+.rabbit-style-panel[hidden] { display: none; }
+.rabbit-style-panel h2 { margin: 0 0 5px; font-size: 1.05rem; }
+.rabbit-style-panel p { margin: 0; color: var(--muted); font-size: .86rem; }
+.rabbit-style-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.style-option { display: grid; gap: 4px; text-align: left; border: 2px solid var(--line); border-radius: 15px; padding: 13px 15px; background: var(--paper); color: var(--ink); }
+.style-option:hover, .style-option.selected { border-color: var(--pink); background: var(--pink-soft); }
+.style-option span { color: var(--muted); font-size: .78rem; }
 .view { display: none; }
 .view.active { display: block; }
 
@@ -126,4 +134,5 @@ textarea:focus { outline: 3px solid #f8d5de; border-color: var(--pink); }
   .hint-zone { grid-template-columns: 78px 1fr; }
   .rabbit-hint img { width: 68px; height: 68px; }
   .dashboard { grid-template-columns: repeat(2, 1fr); }
+  .rabbit-style-options { grid-template-columns: 1fr; }
 }

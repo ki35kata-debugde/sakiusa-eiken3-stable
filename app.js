@@ -103,7 +103,7 @@ const today = new Date();
 const automaticDay = ((Math.floor((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - startDate) / 86400000) % 10) + 10) % 10;
 let selectedDay = automaticDay;
 let activities = problemDays[selectedDay];
-const defaultState = { answered: 0, correct: 0, reviewIds: [], history: [], sessions: 0, lastStudied: null, rankScore: 0 };
+const defaultState = { answered: 0, correct: 0, reviewIds: [], history: [], sessions: 0, lastStudied: null, rankScore: 0, rabbitStyle: "normal" };
 let study = loadState();
 study.rankScore = Math.max(-10, Math.min(9, Number(study.rankScore) || 0));
 study.reviewIds = study.reviewIds.filter(id => findActivity(id));
@@ -179,6 +179,14 @@ function rankedIdleImage(score = study.rankScore) {
   if (score <= -2) return "assets/sakiusa-idle-kemari.png";
   return rabbitImages.idle;
 }
+function outfitKeyForScore(score = study.rankScore) {
+  if (score >= 9) return "himiko";
+  if (score >= 7) return "princess";
+  if (score >= 4) return "strategist";
+  if (score <= -8) return "fallen";
+  if (score <= -2) return "kemari";
+  return "default";
+}
 function setRabbitState(state, duration = 0) {
   clearTimeout(reactionTimer);
   currentRabbitState = state;
@@ -188,7 +196,16 @@ function setRabbitState(state, duration = 0) {
   if (duration) reactionTimer = setTimeout(() => setRabbitState("idle"), duration);
 }
 
-function mascotLines() { return [...window.SAKIUSA_LINES.cheer, ...window.SAKIUSA_LINES.tips, ...window.SAKIUSA_LINES.jokes, ...rankForScore().idle]; }
+function mascotLines() {
+  return [
+    ...window.SAKIUSA_LINES.cheer,
+    ...window.SAKIUSA_LINES.tips,
+    ...window.SAKIUSA_LINES.jokes,
+    ...window.SAKIUSA_LINES.vocabulary,
+    ...rankForScore().idle,
+    ...window.SAKIUSA_OUTFIT_LINES[outfitKeyForScore()]
+  ];
+}
 function randomLine(group) { return group[Math.floor(Math.random() * group.length)]; }
 function nextMascotLine() {
   const lines = mascotLines();
@@ -455,13 +472,33 @@ function updateDashboard() {
   els.rankScore.textContent = scoreLabel(study.rankScore);
   els.rankName.textContent = rank.name;
   els.dashboardRankName.textContent = rank.name;
+  document.querySelectorAll(".style-option").forEach(button => button.classList.remove("selected"));
+  $(`${study.rabbitStyle === "gekokujo" ? "gekokujo" : "normal"}Mode`).classList.add("selected");
   if (currentRabbitState === "idle") setRabbitState("idle");
 }
-document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {
-  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === tab));
+document.querySelectorAll(".tab[data-view]").forEach(tab => tab.addEventListener("click", () => {
+  document.querySelectorAll(".tab[data-view]").forEach(t => t.classList.toggle("active", t === tab));
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   $(`${tab.dataset.view}View`).classList.add("active"); if (tab.dataset.view === "review") renderReview(); if (tab.dataset.view === "record") renderRecord(); if (tab.dataset.view === "admin") renderAdmin();
 }));
+function setRabbitStyle(style, score, message) {
+  study.rabbitStyle = style;
+  study.rankScore = score;
+  saveState();
+  setRabbitState("idle");
+  say(message);
+  $("rabbitStylePanel").hidden = true;
+  $("rabbitStyleButton").setAttribute("aria-expanded", "false");
+  document.querySelectorAll(".style-option").forEach(button => button.classList.remove("selected"));
+  $(`${style}Mode`).classList.add("selected");
+}
+$("rabbitStyleButton").addEventListener("click", () => {
+  const panel = $("rabbitStylePanel");
+  panel.hidden = !panel.hidden;
+  $("rabbitStyleButton").setAttribute("aria-expanded", String(!panel.hidden));
+});
+$("gekokujoMode").addEventListener("click", () => setRabbitStyle("gekokujo", -10, "石川五右衛門から下剋上の始まりでおじゃ！ 頂まで駆け上がるぞよ。"));
+$("normalMode").addEventListener("click", () => setRabbitStyle("normal", 0, "普通のさきうさから始めるでおじゃ。今日も一問ずつ参ろうぞ。"));
 els.hintButton.addEventListener("click", () => { if (!els.hintButton.disabled) revealHint(); });
 $("rabbitHint").addEventListener("click", () => { nextMascotLine(); setRabbitState("idle"); });
 els.submitButton.addEventListener("click", submitAnswer); els.nextButton.addEventListener("click", nextQuestion);
@@ -474,13 +511,5 @@ $("resetProblems").addEventListener("click", resetProblemDays);
 $("exportProblems").addEventListener("click", exportProblemDays);
 $("importProblems").addEventListener("change", event => { if (event.target.files[0]) importProblemDays(event.target.files[0]); });
 $("resetRecord").addEventListener("click", () => { if (confirm("学習記録をすべてリセットしますか？")) { study = { ...defaultState }; saveState(); renderRecord(); } });
-$("resetRank").addEventListener("click", () => {
-  if (!confirm("階級だけを「さきうさ」に戻しますか？ 学習記録はそのまま残ります。")) return;
-  study.rankScore = 0;
-  saveState();
-  setRabbitState("idle");
-  say("普通のさきうさに戻ったでおじゃ。ここからまた始めるでおじゃ！");
-  renderRecord();
-});
 document.addEventListener("click", event => { if (!event.target.closest(".rabbit-hint")) restartMascotTimer(); });
 initDaySelector(); updateDashboard(); renderQuestion(); renderAdmin(); restartMascotTimer();
