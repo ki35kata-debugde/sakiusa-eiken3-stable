@@ -18,6 +18,7 @@
       <div><strong id="answeredCount">0</strong><span>回答</span></div>
       <div><strong id="correctCount">0</strong><span>できた</span></div>
       <div><strong id="reviewCount">0</strong><span>復習</span></div>
+      <div><strong id="rankScore">0</strong><span id="dashboardRankName">さきうさ</span></div>
     </section>
 
     <div class="day-control">
@@ -31,7 +32,23 @@
       <button class="tab" data-view="review">間違い復習</button>
       <button class="tab" data-view="record">学習記録</button>
       <button class="tab" data-view="admin">保護者用編集</button>
+      <button id="rabbitStyleButton" class="tab" type="button" aria-expanded="false" aria-controls="rabbitStylePanel">うさぎスタイルを変える</button>
     </nav>
+
+    <section id="rabbitStylePanel" class="rabbit-style-panel" hidden>
+      <div>
+        <h2>うさぎスタイルを変える</h2>
+        <p>学習記録は残したまま、階級の開始位置だけを変更します。</p>
+      </div>
+      <div class="rabbit-style-options">
+        <button id="gekokujoMode" class="style-option" type="button">
+          <strong>下剋上モード</strong><span>石川五右衛門（－10）からスタート</span>
+        </button>
+        <button id="normalMode" class="style-option" type="button">
+          <strong>普通モード</strong><span>普通のさきうさ（0）からスタート</span>
+        </button>
+      </div>
+    </section>
 
     <section id="practiceView" class="view active">
       <div class="progress-row">
@@ -50,7 +67,7 @@
         <div class="hint-zone">
           <button id="rabbitHint" class="rabbit-hint" aria-label="さきうさに話しかける">
             <img id="rabbitImage" src="assets/sakiusa-idle.gif" alt="待機中のさきうさ">
-            <span>さきうさに話しかける</span>
+            <span id="rankName">さきうさ</span>
           </button>
           <div>
             <p id="rabbitSpeech" class="rabbit-speech">今日も一問ずつ進むでおじゃ。</p>
@@ -112,6 +129,7 @@
   </main>
   <script src="content.js"></script>
   <script src="mascot.js"></script>
-  <script src="app.js"></script>
+  <script src="ranks.js?v=20260705-4"></script>
+  <script src="app.js?v=20260706-1"></script>
 </body>
 </html>
