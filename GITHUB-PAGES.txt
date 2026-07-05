@@ -1,0 +1,12 @@
+GitHub Pages 公開メモ
+
+このフォルダ内のファイル一式を、GitHubの公開リポジトリへアップロードすると公開できます。
+
+1. GitHubで新しいPublicリポジトリを作成します。
+2. index.html、styles.css、app.js、content.js、mascot.js、assetsフォルダをアップロードします。
+3. リポジトリの Settings → Pages を開きます。
+4. Deploy from a branch を選択します。
+5. Branch を main、Folder を / (root) にして Save します。
+6. 数分後、https://ユーザー名.github.io/リポジトリ名/ で公開されます。
+
+注意：保護者用編集画面の保存内容は端末内だけです。公開サイト全体へ反映するには、書き出したJSONを元にサイトの問題データを更新して再公開します。

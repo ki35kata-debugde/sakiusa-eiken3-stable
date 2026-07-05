@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>英検3級 まなびサンプル</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="hero">
+      <p class="eyebrow">EIKEN GRADE 3 · SAMPLE</p>
+      <h1>英検3級 まなびサンプル</h1>
+      <p>ヒントを味方に、まちがいを学びへ変える練習セットです。</p>
+    </header>
+
+    <section id="dashboard" class="dashboard" aria-label="学習記録">
+      <div><strong id="answeredCount">0</strong><span>回答</span></div>
+      <div><strong id="correctCount">0</strong><span>できた</span></div>
+      <div><strong id="reviewCount">0</strong><span>復習</span></div>
+    </section>
+
+    <div class="day-control">
+      <label for="daySelect">練習セット</label>
+      <select id="daySelect" aria-label="練習日を選ぶ"></select>
+      <span id="dailyBadge">今日の自動セット</span>
+    </div>
+
+    <nav class="tabs" aria-label="学習メニュー">
+      <button class="tab active" data-view="practice">今日のセット</button>
+      <button class="tab" data-view="review">間違い復習</button>
+      <button class="tab" data-view="record">学習記録</button>
+      <button class="tab" data-view="admin">保護者用編集</button>
+    </nav>
+
+    <section id="practiceView" class="view active">
+      <div class="progress-row">
+        <div>
+          <p id="sectionLabel" class="section-label"></p>
+          <p id="questionCounter" class="question-counter"></p>
+        </div>
+        <div class="progress-track"><div id="progressBar"></div></div>
+      </div>
+
+      <article class="question-card">
+        <h2 id="questionTitle"></h2>
+        <p id="questionPrompt" class="prompt"></p>
+        <div id="answerArea"></div>
+
+        <div class="hint-zone">
+          <button id="rabbitHint" class="rabbit-hint" aria-label="さきうさに話しかける">
+            <img id="rabbitImage" src="assets/sakiusa-idle.gif" alt="待機中のさきうさ">
+            <span>さきうさに話しかける</span>
+          </button>
+          <div>
+            <p id="rabbitSpeech" class="rabbit-speech">今日も一問ずつ進むでおじゃ。</p>
+            <button id="hintButton" class="ghost-button">ヒントを見る</button>
+            <p id="hintText" class="hint-text" hidden></p>
+            <small>問題のヒントは「ヒントを見る」を押した時だけ表示します。</small>
+          </div>
+        </div>
+
+        <div id="feedback" class="feedback" hidden></div>
+        <div class="actions">
+          <button id="submitButton" class="primary-button">答える</button>
+          <button id="nextButton" class="secondary-button" hidden>次の問題へ</button>
+        </div>
+      </article>
+    </section>
+
+    <section id="reviewView" class="view">
+      <article class="panel">
+        <h2>間違い復習</h2>
+        <p class="muted">間違えた問題だけでも、セット内の全問題でも見直せます。</p>
+        <div class="review-tabs">
+          <button id="showMistakes" class="mini-tab active">間違いだけ</button>
+          <button id="showAllQuestions" class="mini-tab">全問題</button>
+        </div>
+        <div id="reviewList"></div>
+        <button id="clearReview" class="ghost-button">復習リストを空にする</button>
+      </article>
+    </section>
+
+    <section id="recordView" class="view">
+      <article class="panel">
+        <h2>学習記録</h2>
+        <div id="recordSummary" class="record-summary"></div>
+        <h3>回答履歴</h3>
+        <p class="muted">問題・回答・正誤・間違いの解説を、この端末のブラウザ内に保存します。</p>
+        <div class="history-wrap"><table class="history-table">
+          <thead><tr><th>日時</th><th>問題</th><th>今回の回答</th><th>結果</th><th>間違いの解説</th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table></div>
+        <button id="resetRecord" class="ghost-button danger">記録をリセット</button>
+      </article>
+    </section>
+
+    <section id="adminView" class="view">
+      <article class="panel">
+        <h2>保護者用・問題編集</h2>
+        <p class="muted">現在選択中の1日分をJSON形式で編集します。保存内容はこの端末だけに残ります。変更後は「この日の問題を保存」を押してください。</p>
+        <textarea id="problemEditor" class="problem-editor" aria-label="問題データ編集"></textarea>
+        <div class="admin-actions">
+          <button id="saveProblems" class="primary-button">この日の問題を保存</button>
+          <button id="resetProblems" class="ghost-button">標準問題へ戻す</button>
+          <button id="exportProblems" class="ghost-button">全10日分を書き出す</button>
+          <label class="ghost-button file-label">JSONを読み込む<input id="importProblems" type="file" accept="application/json"></label>
+        </div>
+        <p id="adminMessage" class="admin-message" aria-live="polite"></p>
+      </article>
+    </section>
+  </main>
+  <script src="content.js"></script>
+  <script src="mascot.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
