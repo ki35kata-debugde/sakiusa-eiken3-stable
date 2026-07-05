@@ -187,11 +187,19 @@ function outfitKeyForScore(score = study.rankScore) {
   if (score <= -2) return "kemari";
   return "default";
 }
+function rankedRabbitImage(state) {
+  const outfit = outfitKeyForScore();
+  if (outfit === "default") return rabbitImages[state];
+  if (state === "idle" || state === "waiting") return rankedIdleImage();
+  if (state === "correct" || state === "complete") return `assets/sakiusa-correct-${outfit}.png`;
+  if (state === "wrong") return `assets/sakiusa-wrong-${outfit}.png`;
+  return rankedIdleImage();
+}
 function setRabbitState(state, duration = 0) {
   clearTimeout(reactionTimer);
   currentRabbitState = state;
-  const image = state === "idle" ? rankedIdleImage() : rabbitImages[state];
-  els.rabbitImage.src = `${image}?state=${state}&rank=${study.rankScore}&v=20260705-3`;
+  const image = rankedRabbitImage(state);
+  els.rabbitImage.src = `${image}?state=${state}&rank=${study.rankScore}&v=20260706-1`;
   els.rabbitImage.alt = `${state}のさきうさ`;
   if (duration) reactionTimer = setTimeout(() => setRabbitState("idle"), duration);
 }
