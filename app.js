@@ -183,7 +183,7 @@ function setRabbitState(state, duration = 0) {
   clearTimeout(reactionTimer);
   currentRabbitState = state;
   const image = state === "idle" ? rankedIdleImage() : rabbitImages[state];
-  els.rabbitImage.src = `${image}?state=${state}&rank=${study.rankScore}`;
+  els.rabbitImage.src = `${image}?state=${state}&rank=${study.rankScore}&v=20260705-3`;
   els.rabbitImage.alt = `${state}のさきうさ`;
   if (duration) reactionTimer = setTimeout(() => setRabbitState("idle"), duration);
 }
