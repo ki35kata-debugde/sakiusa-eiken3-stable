@@ -170,9 +170,18 @@ const rabbitImages = {
   idle: "assets/sakiusa-idle.gif", waiting: "assets/sakiusa-waiting.gif", correct: "assets/sakiusa-correct.gif",
   wrong: "assets/sakiusa-wrong.gif", complete: "assets/sakiusa-complete.gif"
 };
+function rankedIdleImage(score = study.rankScore) {
+  if (score >= 9) return "assets/sakiusa-idle-himiko.gif";
+  if (score >= 7) return "assets/sakiusa-idle-princess.gif";
+  if (score >= 4) return "assets/sakiusa-idle-strategist.gif";
+  if (score <= -8) return "assets/sakiusa-idle-fallen.gif";
+  if (score <= -2) return "assets/sakiusa-idle-kemari.gif";
+  return rabbitImages.idle;
+}
 function setRabbitState(state, duration = 0) {
   clearTimeout(reactionTimer);
-  els.rabbitImage.src = `${rabbitImages[state]}?state=${state}`;
+  const image = state === "idle" ? rankedIdleImage() : rabbitImages[state];
+  els.rabbitImage.src = `${image}?state=${state}&rank=${study.rankScore}`;
   els.rabbitImage.alt = `${state}のさきうさ`;
   if (duration) reactionTimer = setTimeout(() => setRabbitState("idle"), duration);
 }
